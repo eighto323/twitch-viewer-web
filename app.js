@@ -704,3 +704,8 @@ $('#btnLiveNg').onclick = $('#btnVodNg').onclick = () => {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
   document.body.append(s); inp.focus();
 };
+
+// サブスク: Twitch のサブスク画面を新しいタブで開く（iPad の Safari は PC 版で開くので Prime も使える）
+$('#btnLiveSub').onclick = () => {
+  if (liveCh) window.open('https://www.twitch.tv/subs/' + encodeURIComponent(liveCh.toLowerCase()), '_blank');
+};
