@@ -28,6 +28,10 @@ if (!store.get('ngDefaultsV4', false)) {
   prefs.ngWords = [...new Set([...prefs.ngWords, ...DEFAULT_NG_WORDS])];
   store.set('ngDefaultsV4', true);
 }
+if (!store.get('ngUserDefaultsV1', false)) {
+  prefs.ngUsers = [...new Set([...prefs.ngUsers, 'tajimaru1'])];
+  store.set('ngUserDefaultsV1', true);
+}
 
 /* ---------- shared NG player list (same file the Android app uses) ---------- */
 async function syncPlayers() {
