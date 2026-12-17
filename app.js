@@ -1,3 +1,4 @@
+const APP_VERSION = '20261217h';
 'use strict';
 /* 紫ビューア (web / iPad) — same features as the Android app where the web allows it. */
 
@@ -391,10 +392,14 @@ function newLivePlayer(ch, opts) {
   };
   // check often right after opening (the PLAYING event is not reliable), then every 30s
   const started = Date.now();
+  // iPad sometimes starts the player muted: turn the sound on during the first seconds
+  let unmuteTries = 0;
+  const unmute = () => { try { if (p.getMuted()) { p.setMuted(false); if (p.getVolume() < 0.05) p.setVolume(0.5); } } catch {} };
   let last = 0;
   const iv = setInterval(() => {
     if (livePlayer !== p) { clearInterval(iv); return; }
     const t = Date.now();
+    if (opts && opts.muted === false && unmuteTries < 6) { unmuteTries++; unmute(); }
     if (t - started > 3000 && (t - started < 40000 || t - last > 30000)) { last = t; catchUp(); }
   }, 2000);
   return p;
@@ -407,6 +412,7 @@ function openLive(ch) {
   applyChatStyle(); applyMode();
   $('#liveEmbed').innerHTML = '';
   livePlayer = newLivePlayer(ch, { muted: false });
+  livePlayer.addEventListener(Twitch.Player.READY, () => { try { livePlayer.setMuted(false); } catch {} });
   connectChat();
   showBarBriefly();
 }
@@ -636,6 +642,7 @@ function openSettings() {
   document.querySelectorAll('[data-list]').forEach(t => { t.value = prefs[t.dataset.list].join('\n'); });
   $('#ngPlayersOn').checked = prefs.ngPlayersOn;
   $('#ngPlayersTitle').textContent = `NG選手(${prefs.ngPlayers.length}人)`;
+  checkVersion();
   show('settings');
 }
 leaveHooks.settings = () => {
@@ -745,3 +752,16 @@ $('#btnNgPaste').onclick = async () => {
   catch { toast('貼り付けできませんでした。下の欄に貼り付けて「取り込む」を押してください'); }
 };
 $('#btnNgImport').onclick = () => importNgCode($('#ngImportText').value);
+
+/* ---- show whether this is the newest version (compares with the published page) ---- */
+async function checkVersion() {
+  const el = $('#verInfo');
+  el.textContent = `この iPad の版: ${APP_VERSION}  (確認中…)`;
+  try {
+    const html = await (await fetch('./?nocache=' + Date.now(), { cache: 'no-store' })).text();
+    const latest = (html.match(/app\.js\?v=([0-9a-z]+)/) || [])[1];
+    el.textContent = !latest ? `この iPad の版: ${APP_VERSION}`
+      : latest === APP_VERSION ? `この iPad の版: ${APP_VERSION}  ✓ 最新です`
+      : `この iPad の版: ${APP_VERSION}  ✗ 古い版です(最新 ${latest})。アプリを上にスワイプして閉じ、開き直してください`;
+  } catch { el.textContent = `この iPad の版: ${APP_VERSION}  (確認できませんでした)`; }
+}
