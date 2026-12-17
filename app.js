@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '20261217i';
+const APP_VERSION = '20261217j';
 /* 紫ビューア (web / iPad) — same features as the Android app where the web allows it. */
 
 const CLIENT_ID = 'kimne78kx3ncx6brgo4mv6wki5h1ko';
@@ -28,6 +28,12 @@ const DEFAULT_NG_WORDS = ["配信者", "ロケット", "ナウ", "ウーバー",
 if (!store.get('ngDefaultsV4', false)) {
   prefs.ngWords = [...new Set([...prefs.ngWords, ...DEFAULT_NG_WORDS])];
   store.set('ngDefaultsV4', true);
+}
+/* romance-related words (added once; asked for 2026-12-17) */
+const LOVE_NG_WORDS = ["恋", "恋愛", "恋人", "初恋", "恋バナ", "恋話", "ガチ恋", "彼女", "彼氏", "カノジョ", "カレシ", "かのじょ", "かれし", "彼ぴ", "彼ピ", "元カノ", "元カレ", "元彼", "元かの", "付き合", "つきあ", "付きあ", "交際", "告白", "告る", "こくる", "コクる", "好きな人", "片思い", "片想い", "両思い", "両想い", "失恋", "復縁", "浮気", "不倫", "二股", "ふたまた", "デート", "でーと", "合コン", "婚", "結婚", "けっこん", "ケッコン", "婚活", "婚約", "求婚", "プロポーズ", "離婚", "バツイチ", "嫁", "旦那", "夫婦", "新婚", "奥さん", "夫", "妻", "同棲", "どうせい", "キス", "ちゅー", "チュー", "ラブ", "らぶ", "LOVE", "love", "Love", "愛してる", "あいしてる", "愛人", "熱愛", "惚れ", "胸キュン", "匂わせ", "におわせ", "女の影", "女性関係", "女関係", "異性", "ナンパ", "口説", "くどく", "マッチングアプリ", "マチアプ", "ペアーズ", "Tinder", "ティンダー", "リア充", "モテ", "もて", "非モテ", "童貞", "処女", "指輪", "ゆびわ", "挙式", "ウェディング", "ハネムーン", "ハート", "💕", "❤", "♥", "💗", "💖", "💘", "💑", "💏", "💍"];
+if (!store.get('ngLoveV1', false)) {
+  prefs.ngWords = [...new Set([...prefs.ngWords, ...LOVE_NG_WORDS])];
+  store.set('ngLoveV1', true);
 }
 if (!store.get('ngUserDefaultsV1', false)) {
   prefs.ngUsers = [...new Set([...prefs.ngUsers, 'tajimaru1'])];
