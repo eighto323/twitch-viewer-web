@@ -1,5 +1,5 @@
-const APP_VERSION = '20261217h';
 'use strict';
+const APP_VERSION = '20261217i';
 /* 紫ビューア (web / iPad) — same features as the Android app where the web allows it. */
 
 const CLIENT_ID = 'kimne78kx3ncx6brgo4mv6wki5h1ko';
@@ -520,7 +520,7 @@ $('#btnUnfold').onclick = () => { folded = false; applyMode(); };
 $('#btnLiveRefresh').onclick = () => {
   connectChat();
   try {
-    if (!livePlayer || livePlayer.isPaused()) { $('#liveEmbed').innerHTML = ''; livePlayer = newLivePlayer(liveCh); }
+    if (!livePlayer || livePlayer.isPaused()) { $('#liveEmbed').innerHTML = ''; livePlayer = newLivePlayer(liveCh, { muted: false }); }
   } catch {}
   toast('更新しました');
 };
