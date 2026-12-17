@@ -715,3 +715,33 @@ $('#btnLiveSub').onclick = () => {
 };
 $('#btnLiveNg').onclick = $('#btnVodNg').onclick = openNgAdd;
 document.querySelectorAll('[data-ng]').forEach(b => b.onclick = openNgAdd);
+
+/* ---- NG from the Android app: "MV1" + base64url(raw deflate(JSON {w,e,u})) ---- */
+async function importNgCode(text) {
+  const m = (text || '').match(/MV1[A-Za-z0-9_-]+/);
+  if (!m) { toast('アプリ版の文字が見つかりません'); return; }
+  try {
+    let b = m[0].slice(3).replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+    const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const j = JSON.parse(await new Response(s).text());
+    // take what is typed in the boxes right now as the base, so nothing unsaved is lost
+    const cur = k => $(`[data-list="${k}"]`).value.split('\n').map(x => x.trim()).filter(Boolean);
+    const add = (k, list, low) => {
+      const before = cur(k);
+      const merged = [...new Set([...before, ...(list || []).map(x => low ? x.toLowerCase() : x)])];
+      prefs[k] = merged; $(`[data-list="${k}"]`).value = merged.join('\n');
+      return merged.length - before.length;
+    };
+    const n = add('ngWords', j.w) + add('ngExact', j.e) + add('ngUsers', j.u, true);
+    liveFilter = makeFilter(); vodFilter = makeFilter();
+    $('#ngImportText').value = '';
+    toast(n ? `${n}件 追加しました` : '新しいNGはありませんでした');
+  } catch { toast('読み込めませんでした。文字が途中で切れていないか確認してください'); }
+}
+$('#btnNgPaste').onclick = async () => {
+  try { await importNgCode(await navigator.clipboard.readText()); }
+  catch { toast('貼り付けできませんでした。下の欄に貼り付けて「取り込む」を押してください'); }
+};
+$('#btnNgImport').onclick = () => importNgCode($('#ngImportText').value);
