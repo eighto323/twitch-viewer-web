@@ -689,7 +689,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && cu
 })();
 
 /* add an NG word (partial match) while an archive keeps playing */
-$('#btnLiveNg').onclick = $('#btnVodNg').onclick = () => {
+const openNgAdd = () => {
   const s = document.createElement('div');
   s.className = 'sheet';
   s.innerHTML = '<div><h3>NGワード(部分一致)を追加</h3><p>この言葉を含むコメントを消します</p><input type="text" style="width:100%;font-size:16px;padding:10px;margin-bottom:14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)" placeholder="例: おもんな"><div class="row"><button class="no">キャンセル</button><button class="ok">追加</button></div></div>';
@@ -713,3 +713,5 @@ $('#btnLiveNg').onclick = $('#btnVodNg').onclick = () => {
 $('#btnLiveSub').onclick = () => {
   if (liveCh) window.open('https://www.twitch.tv/subs/' + encodeURIComponent(liveCh.toLowerCase()), '_blank');
 };
+$('#btnLiveNg').onclick = $('#btnVodNg').onclick = openNgAdd;
+document.querySelectorAll('[data-ng]').forEach(b => b.onclick = openNgAdd);
